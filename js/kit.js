@@ -7,7 +7,8 @@ window.Gift = (() => {
   const pick = list => list[Math.floor(Math.random() * list.length)];
 
   // ---------- text and elements ----------
-  const fill = s => String(s ?? '').replace(/\{(friend|me)\}/g, (_, k) => C?.[k] ?? '');
+  const year = Number(C?.year) || new Date().getFullYear(), names = { friend: C?.friend, me: C?.me, year, next: year + 1 };
+  const fill = s => String(s ?? '').replace(/\{(friend|me|year|next)\}/g, (_, k) => names[k] ?? '');
   const el = (tag, props = {}, ...kids) => {
     const n = document.createElement(tag);
     for (const [k, v] of Object.entries(props)) k in n ? (n[k] = v) : n.setAttribute(k, v);
@@ -40,9 +41,11 @@ window.Gift = (() => {
 
   // ---------- storage that keeps working when the browser blocks it ----------
   const spare = {};
-  const place = 'gift:' + location.pathname + ':' + (C?.friend ?? '') + ':';
-  const load = k => { try { return localStorage.getItem(place + k) ?? spare[k]; } catch { return spare[k]; } };
-  const save = (k, v) => { spare[k] = v; try { localStorage.setItem(place + k, v); } catch {} };
+  const place = 'gift:' + location.pathname + ':' + (GiftLink.id || (C?.friend ?? '')) + ':';
+  const load = k => { if (GiftLink.preview) return spare[k]; try { return localStorage.getItem(place + k) ?? spare[k]; } catch { return spare[k]; } };
+  const save = (k, v) => { spare[k] = v; if (GiftLink.preview) return; try { localStorage.setItem(place + k, v); } catch {} };
+  // Previews hand over photos and recordings that aren't in a folder yet.
+  const file = (folder, name) => name.startsWith('blob:') ? name : folder + '/' + encodeURIComponent(name);
 
   // ---------- sounds, made in the browser with no audio files ----------
   let audio, muted = load('muted') === 'yes', touched = false;
@@ -168,5 +171,5 @@ window.Gift = (() => {
     for (const n of [$('stage'), $('sky')]) n.animate(steps, ms);
   };
 
-  return { C, $, still, any, pick, fill, el, text, button, letters, title, terminal, wait, load, save, snd, fx, shake, isMuted: () => muted };
+  return { C, $, still, any, pick, fill, el, text, button, letters, title, terminal, wait, load, save, file, snd, fx, shake, isMuted: () => muted };
 })();

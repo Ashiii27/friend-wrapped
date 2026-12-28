@@ -6,6 +6,8 @@
   let touch = { x: innerWidth / 2, y: innerHeight / 2 };
   addEventListener('pointerdown', e => { touch = { x: e.clientX, y: e.clientY }; }, { capture: true });
 
+  // The address is #scene, or #scene/gift when the gift came inside the link.
+  const asked = () => location.hash.slice(1).split('/')[0];
   const open = () => !order.includes('quiz') || load('open') === 'yes';
   const tab = () => fill(C.tabTitle ?? 'For {friend}');
 
@@ -24,7 +26,11 @@
     if (!first) stage.querySelector('h1')?.focus({ preventScroll: true });
     first = false;
   };
-  const jump = name => { location.hash.slice(1) === name ? Gift.show(name) : (location.hash = name); };
+  const jump = name => {
+    if (asked() === name) return Gift.show(name);
+    const to = '#' + name + GiftLink.tail;
+    GiftLink.preview ? location.replace(to) : (location.hash = to);
+  };
 
   // A circle of colour grows from the last tap, then the next scene appears.
   const go = async (name, bare) => {
@@ -44,19 +50,21 @@
   Gift.step = (from, by, bare) => {
     let i = order.indexOf(from) + by;
     while (order[i] === 'quiz' && by && open()) i += Math.sign(by);
-    if (order[i]) go(order[i], bare);
+    // Every gift ends in fireworks, even with the last scenes left out.
+    if (order[i] || by > 0) go(order[i] ?? 'party', bare);
   };
   Gift.replay = () => { save('open', ''); save('question', 0); go(order[0]); };
   Gift.moves = from => {
     const nav = el('nav'), i = order.indexOf(from);
-    if (order[i + 1]) nav.append(button('Continue', () => Gift.step(from, 1)));
+    nav.append(button('Continue', () => Gift.step(from, 1)));
     if (i > 0) nav.append(button('Back', () => Gift.step(from, -1), 'quiet'));
     return nav;
   };
 
   // Say what is wrong in plain words instead of showing a blank page.
   const problems = [];
-  if (!C) problems.push("config.js couldn't be read. The usual cause is a missing comma or quote mark near your last edit.");
+  if (GiftLink.problem) problems.push(GiftLink.problem);
+  else if (!C) problems.push("config.js couldn't be read. The usual cause is a missing comma or quote mark near your last edit.");
   else {
     if (!C.friend) problems.push('Add your friend\'s name: friend: "Sam",');
     const has = { decoy: C.decoy, boot: true, quiz: C.quiz?.length, stats: C.stats?.length, renew: C.renew, memories: C.memories?.length, note: C.note?.length, call: C.call, countdown: C.countdownTo };
@@ -72,13 +80,19 @@
   iris.hidden = true;
   if (problems.length) {
     root.dataset.scene = 'problem';
-    stage.append(terminal(el('p', { textContent: 'Fix this in config.js:' }), ...problems.map(p => el('p', { className: 'dim', textContent: p }))));
+    stage.append(terminal(el('p', { textContent: GiftLink.problem ? "This gift didn't open" : 'Fix this in config.js:' }), ...problems.map(p => el('p', { className: 'dim', textContent: p }))));
   } else {
-    addEventListener('hashchange', () => Gift.show(location.hash.slice(1)));
+    addEventListener('hashchange', () => {
+      const code = location.hash.split('/')[1];
+      if (code && '/' + code !== GiftLink.tail) return location.reload();
+      Gift.show(asked());
+    });
+    // Previews can start at any scene, even one that comes after the quiz.
+    if (GiftLink.preview && asked()) save('open', 'yes');
     document.addEventListener('visibilitychange', () => {
       if (C.tabAway && stage.className !== 'decoy') document.title = document.hidden ? fill(C.tabAway) : tab();
     });
     // Someone who already saw everything comes back to the countdown.
-    Gift.show(location.hash.slice(1) || (load('reached') && order.includes('countdown') ? 'countdown' : order[0]));
+    Gift.show(asked() || (load('reached') && order.includes('countdown') ? 'countdown' : order[0]));
   }
 }

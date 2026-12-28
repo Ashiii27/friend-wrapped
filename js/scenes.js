@@ -2,10 +2,10 @@
 // `signal` is aborted when the scene leaves. To add a scene, write a function
 // here and put its name in the `scenes` list in config.js.
 {
-  const { C, $, still, any, pick, fill, el, text, button, letters, title, terminal, wait, load, save, snd, fx, shake } = Gift;
+  const { C, $, still, any, pick, fill, el, text, button, letters, title, terminal, wait, load, save, file, snd, fx, shake } = Gift;
   const list = v => (Array.isArray(v) ? v : v ? [v] : []);
   const step = (...a) => Gift.step(...a), moves = (...a) => Gift.moves(...a);
-  const plain = s => String(s).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+  const { plain } = GiftLink;
   const matches = (typed, answers) => {
     const t = ` ${plain(typed)} `;
     return t.trim() !== '' && answers.some(a => plain(a) && t.includes(` ${plain(a)} `));
@@ -110,13 +110,15 @@
       for (const { to, text: note } of list(C.loading)) {
         if (done) return;
         status.textContent = fill(note);
-        const from = now, ticks = still ? 1 : 16;
+        // Timed by the clock, not by steps, so a slow phone doesn't stretch it.
+        const from = now, begin = performance.now(), span = still ? 1 : to < from ? 350 : 770;
         if (to < from) { snd.wrong(); shake(5, 250); }
-        for (let i = 1; i <= ticks && !done; i++) {
-          now = Math.round(from + (to - from) * i / ticks);
+        for (let k = 0; k < 1 && !done;) {
+          await wait(still ? 1 : 40, signal);
+          k = Math.min((performance.now() - begin) / span, 1);
+          now = Math.round(from + (to - from) * k);
           fillBar.style.width = now + '%';
           pct.textContent = now + '%';
-          await wait(to < from ? 22 : 48, signal);
         }
         await wait(still ? 0 : 480, signal);
       }
@@ -298,7 +300,7 @@
       const cards = C.memories.map((m, i) => {
         let pic = art(m, i);
         if (m.photo) {
-          pic = el('img', { className: 'pic', src: 'photos/' + encodeURIComponent(m.photo), alt: fill(m.alt ?? m.title), draggable: false });
+          pic = el('img', { className: 'pic', src: file('photos', m.photo), alt: fill(m.alt ?? m.title), draggable: false });
           pic.onerror = () => { console.warn(`Photo not found: photos/${m.photo}`); pic.replaceWith(art(m, i)); };
         }
         const words = el('div', { className: 'words' }, text('h2', m.title), text('p', m.text));
@@ -442,7 +444,7 @@
         const clock = setInterval(() => { const s = Math.floor((Date.now() - begin) / 1000); status.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 250);
         const ends = [];
         if (K.voice) {
-          const voice = el('audio', { src: 'sounds/' + encodeURIComponent(K.voice), muted: Gift.isMuted() });
+          const voice = el('audio', { src: file('sounds', K.voice), muted: Gift.isMuted() });
           ends.push(new Promise(ok => { voice.onended = ok; voice.onerror = () => { console.warn(`Recording not found: sounds/${K.voice}`); ok(); }; }));
           phone.append(voice);
           voice.play().catch(() => { voice.controls = true; });

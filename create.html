@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Make a gift for a friend</title>
+<meta name="description" content="Answer a few questions and get a funny website made just for your friend. No coding and no account.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&family=Baloo+2:wght@400;600;800&family=JetBrains+Mono:wght@400;600&family=Kalam:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="create.css">
+</head>
+<body>
+<header id="top">
+  <div id="walk">
+    <svg id="cat" aria-hidden="true" width="66" height="40" viewBox="-50 -60 100 60" fill="var(--moon)"><path d="M-24-20Q-46-26-40-50" fill="none" stroke="var(--moon)" stroke-width="6" stroke-linecap="round"/><ellipse cy="-19" rx="25" ry="12"/><path d="M-20-14V0M-10-12V0M10-12V0M19-14V0" stroke="var(--moon)" stroke-width="6" stroke-linecap="round"/><circle cx="26" cy="-31" r="12"/><path d="M15-38L17-52L26-42ZM28-42L36-52L37-36Z"/><circle cx="30" cy="-32" r="1.8" fill="#1a0511"/></svg>
+    <ol id="path" aria-label="Steps"></ol>
+  </div>
+  <p><span id="saved" role="status"></span><a href="index.html#decoy" target="_blank" rel="noopener">See the sample</a><button id="reset" type="button">Start over</button></p>
+</header>
+<main id="make"></main>
+<div id="toast" role="status"></div>
+<footer id="roof">
+  <button id="back" type="button" class="quiet">Back</button>
+  <button id="see" type="button" class="quiet">Preview</button>
+  <button id="next" type="button">Next</button>
+</footer>
+<dialog id="show" aria-label="Preview"><div id="screen"></div><button id="close" type="button">Close preview</button></dialog>
+<noscript>This page needs JavaScript to work.</noscript>
+<script src="js/starter.js"></script>
+<script src="js/link.js"></script>
+<script src="js/zip.js"></script>
+<script src="js/create.js"></script>
+</body>
+</html>

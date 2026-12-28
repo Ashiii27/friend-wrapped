@@ -39,6 +39,7 @@ nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 #fx { position: fixed; inset: 0; z-index: 50; width: 100%; height: 100%; pointer-events: none; }
 #iris { position: fixed; inset: 0; z-index: 60; background: var(--c); }
 #demo { position: fixed; inset: auto 0 0; z-index: 30; padding: 6px 16px; background: var(--near); color: #fff; font-size: 14px; text-align: center; pointer-events: none; }
+#demo a { color: inherit; font-weight: 600; pointer-events: auto; }
 .bubble { position: fixed; z-index: 45; translate: -50% -100%; max-width: 240px; padding: 10px 16px; border-radius: 16px; background: #fff; color: #1a0511; font-weight: 600; pointer-events: none; }
 .bubble::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 16px; height: 16px; margin-left: -8px; background: inherit; rotate: 45deg; }
 
@@ -52,6 +53,7 @@ nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .pal { position: absolute; }
 [data-poke] { cursor: pointer; pointer-events: auto; transform-box: fill-box; transform-origin: 50% 100%; }
 #moon { position: absolute; top: 50%; right: 7%; width: clamp(64px, 11vw, 130px); transform-origin: 50% 50%; border-radius: 50%; }
+@media (max-width: 600px) { .dance #moon { top: 62%; right: 3%; } } /* clear of the words under the fireworks */
 #moon .awake, #moon.up .asleep { display: none; }
 #moon.up .awake { display: inline; }
 .stars i { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: var(--star); }
