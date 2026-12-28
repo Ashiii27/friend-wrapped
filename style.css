@@ -1,0 +1,94 @@
+/* Looks. To add one, copy a block, rename it, and use that name in config.js. */
+:root, [data-look=rosewood] {
+  --sky1: #2b0a1f; --sky2: #a3324a; --far: #7d2440; --mid: #521530; --near: #210615;
+  --window: #ffd9a0; --moon: #ffe9d6; --ink: #fff3ea; --accent: #ff7a63; --on-accent: #2b0a1f;
+  --panel: #1a0511; --panel-ink: #ffeadd; --dim: #d3a3a5; --fireworks: #ff7a63, #ffd9a0, #ffffff, #8fd8ff;
+}
+[data-look=winter] {
+  --sky1: #06262f; --sky2: #3b8d99; --far: #2a707c; --mid: #154a55; --near: #041a20;
+  --window: #ffe9c2; --moon: #f2fbfa; --ink: #f0fbfa; --accent: #ff8a66; --on-accent: #06222a;
+  --panel: #03161b; --panel-ink: #e6f6f5; --dim: #93bcc1; --fireworks: #ff8a66, #ffe9c2, #ffffff, #9be7ee;
+}
+[data-look=daybreak] {
+  --sky1: #ffe0d1; --sky2: #ffa793; --far: #f08a7c; --mid: #c4515c; --near: #571732;
+  --window: #ffe7b8; --moon: #ffffff; --ink: #3d0f26; --accent: #a81f45; --on-accent: #ffffff;
+  --panel: #fff6f1; --panel-ink: #3d0f26; --dim: #85505e; --fireworks: #a81f45, #571732, #0f6d8c, #d9481f;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { background: var(--sky1); }
+body { margin: 0; color: var(--ink); font: 17px/1.55 Gabarito, "Baloo 2", system-ui, sans-serif; overflow-x: clip; }
+h1 { margin: 0; font-size: clamp(32px, 6vw, 52px); font-weight: 800; line-height: 1.05; text-wrap: balance; }
+h1:focus { outline: none; }
+p { margin: 0; }
+
+/* The rooftop behind everything */
+#sky { position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--sky1), var(--sky2)); }
+#sky svg { position: absolute; inset: auto 0 0; width: 100%; height: 46%; display: block; }
+#sky i { position: absolute; top: 50%; right: 7%; width: clamp(64px, 11vw, 130px); aspect-ratio: 1; border-radius: 50%; background: var(--moon); }
+
+#stage { min-height: 100vh; min-height: 100svh; display: grid; align-content: center; justify-items: center; gap: 24px; padding: 32px max(5vw, 16px) 32vh; }
+#stage > * { width: 100%; max-width: 720px; }
+#stage.stats, #stage.memories, #stage.note { padding-bottom: 72px; }
+#stage.memories > * { max-width: 1160px; }
+
+button { min-height: 48px; padding: 0 24px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); font: 600 17px Gabarito, "Baloo 2", system-ui, sans-serif; cursor: pointer; }
+button.quiet { background: var(--panel); color: var(--panel-ink); }
+button:hover { filter: brightness(1.08); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+nav { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Terminal: boot, quiz and error messages */
+.term { border-radius: 14px; background: var(--panel); color: var(--panel-ink); box-shadow: 0 18px 0 -8px rgb(0 0 0 / .28); overflow: hidden; font: 16px/1.7 "JetBrains Mono", "Baloo 2", ui-monospace, monospace; }
+.term header { display: flex; gap: 8px; padding: 14px 18px; border-bottom: 1px solid color-mix(in srgb, var(--panel-ink) 16%, transparent); }
+.term header i { width: 12px; height: 12px; border-radius: 50%; background: var(--dim); }
+.term header i:first-child { background: var(--accent); }
+.term .body { display: grid; gap: 10px; min-height: 190px; align-content: start; padding: 20px; overflow-wrap: anywhere; }
+.term .dim { color: var(--dim); }
+.term label { font-weight: 600; font-size: 18px; }
+.term form { display: flex; flex-wrap: wrap; gap: 12px; }
+.term input { flex: 1 1 200px; min-height: 48px; padding: 0 14px; border: 2px solid var(--dim); border-radius: 12px; background: transparent; color: inherit; font: inherit; }
+.term input:focus { border-color: var(--accent); outline: none; }
+.term .say { min-height: 1.7em; }
+
+/* Numbers */
+.figures { margin: 0; padding: 8px 24px; border-radius: 14px; background: var(--panel); color: var(--panel-ink); }
+.figures div { display: grid; grid-template-columns: minmax(92px, 34%) minmax(0, 1fr); gap: 20px; align-items: center; padding: 18px 0; }
+.figures div + div { border-top: 1px solid color-mix(in srgb, var(--panel-ink) 16%, transparent); }
+.figures dt { order: 2; font-size: 18px; line-height: 1.35; }
+.figures dd { margin: 0; color: var(--accent); font-size: clamp(40px, 9vw, 76px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* Memories */
+.reel { display: flex; gap: 18px; margin: 0; padding: 4px 4px 14px; overflow-x: auto; scroll-snap-type: x mandatory; list-style: none; }
+.reel li { flex: 0 0 min(330px, 84%); display: flex; flex-direction: column; scroll-snap-align: start; border-radius: 14px; overflow: hidden; background: var(--panel); color: var(--panel-ink); }
+.reel .pic { aspect-ratio: 4 / 3; width: 100%; object-fit: cover; display: block; }
+.reel .art { position: relative; display: grid; place-items: end start; padding: 16px 20px; overflow: hidden; background: linear-gradient(var(--sky2), var(--window)); color: var(--near); font-size: 34px; font-weight: 800; line-height: 1; }
+.reel .art::before { content: ""; position: absolute; width: 46%; aspect-ratio: 1; border-radius: 50%; top: 12%; left: var(--x); background: var(--moon); }
+.reel .art::after { content: ""; position: absolute; inset: 58% -20% -40%; border-radius: 50% 50% 0 0; background: var(--accent); }
+.reel .art span { position: relative; z-index: 1; color: var(--on-accent); }
+.reel .words { display: grid; gap: 8px; padding: 20px; }
+.reel h2 { margin: 0; font: 600 16px/1.4 "JetBrains Mono", "Baloo 2", ui-monospace, monospace; overflow-wrap: anywhere; }
+.reel small { color: var(--dim); font-size: 15px; }
+
+/* The note */
+.paper { padding: clamp(24px, 6vw, 52px); border-radius: 4px; background: #fffdfb; color: #2c1420; box-shadow: 0 18px 0 -8px rgb(0 0 0 / .28); font: 20px/1.65 Kalam, "Segoe Print", cursive; display: grid; gap: 18px; }
+.paper h1 { font: 700 clamp(30px, 5vw, 40px)/1.15 Kalam, "Segoe Print", cursive; }
+.paper .rest { opacity: 0; }
+.paper .end { font-weight: 700; font-size: 24px; }
+
+/* Countdown and fireworks */
+.clock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 2vw, 18px); }
+.clock div { display: grid; justify-items: center; padding: clamp(14px, 3vw, 26px) 4px; border-radius: 14px; background: var(--panel); color: var(--panel-ink); }
+.clock b { font-size: clamp(38px, 10vw, 84px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.clock span { color: var(--dim); font-size: 15px; }
+#stage.party { align-content: start; padding-top: 46vh; text-align: center; }
+#stage.party nav { justify-content: center; }
+#stage canvas { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; max-width: none; }
+
+#demo { position: fixed; inset: auto 0 0; padding: 8px 16px; background: var(--near); color: #fff; font-size: 14px; text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  #stage > * { animation: rise .5s both; }
+  #stage canvas { animation: none; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+}
