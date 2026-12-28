@@ -58,3 +58,7 @@ QR code and print it on a card.
 
 **The quiz is for fun, not security.** Anyone with the link can read `config.js`,
 including the answers and the note. Leave out anything you wouldn't want seen.
+
+## License
+
+[MIT](LICENSE). Use it, change it and share it, as long as you keep the license file.
